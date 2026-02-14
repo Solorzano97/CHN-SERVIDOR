@@ -1,0 +1,77 @@
+erDiagram
+    USUARIOS {
+        bigint id PK
+        nvarchar correo_electronico UK
+        nvarchar contrasena_hash
+        nvarchar nombre_completo
+        nvarchar rol "ADMIN | GERENTE | OPERADOR"
+        bit activo
+        datetime2 fecha_creacion
+        datetime2 fecha_actualizacion
+    }
+
+    CLIENTES {
+        bigint id PK
+        nvarchar nombre
+        nvarchar apellido
+        nvarchar numero_identificacion UK
+        date fecha_nacimiento
+        nvarchar direccion
+        nvarchar correo_electronico
+        nvarchar telefono
+        bit activo
+        datetime2 fecha_creacion
+        datetime2 fecha_actualizacion
+    }
+
+    SOLICITUDES_PRESTAMO {
+        bigint id PK
+        bigint cliente_id FK
+        decimal monto_solicitado
+        int plazo_meses
+        decimal tasa_interes_anual
+        nvarchar proposito
+        nvarchar estado "EN_PROCESO | APROBADO | RECHAZADO"
+        datetime2 fecha_solicitud
+        datetime2 fecha_resolucion
+        bigint resuelto_por_usuario_id FK
+        nvarchar motivo_resolucion
+        datetime2 fecha_creacion
+        datetime2 fecha_actualizacion
+    }
+
+    PRESTAMOS {
+        bigint id PK
+        bigint solicitud_id FK "UK"
+        bigint cliente_id FK
+        decimal monto_aprobado
+        decimal tasa_interes_anual
+        int plazo_meses
+        decimal cuota_mensual
+        decimal saldo_pendiente "Desnormalizado - rendimiento"
+        decimal total_pagado "Desnormalizado - rendimiento"
+        nvarchar estado "ACTIVO | PAGADO | VENCIDO"
+        datetime2 fecha_aprobacion
+        date fecha_vencimiento
+        datetime2 fecha_creacion
+        datetime2 fecha_actualizacion
+    }
+
+    PAGOS {
+        bigint id PK
+        bigint prestamo_id FK
+        decimal monto_pago
+        datetime2 fecha_pago
+        nvarchar metodo_pago "EFECTIVO"
+        nvarchar numero_recibo UK
+        bigint registrado_por_usuario_id FK
+        nvarchar observaciones
+        datetime2 fecha_creacion
+    }
+
+    CLIENTES ||--o{ SOLICITUDES_PRESTAMO : "solicita"
+    CLIENTES ||--o{ PRESTAMOS : "tiene"
+    SOLICITUDES_PRESTAMO ||--o| PRESTAMOS : "genera"
+    PRESTAMOS ||--o{ PAGOS : "recibe"
+    USUARIOS ||--o{ SOLICITUDES_PRESTAMO : "resuelve"
+    USUARIOS ||--o{ PAGOS : "registra"
