@@ -1,4 +1,4 @@
-const API_BASE = '/api';
+const API_BASE = 'https://chn-prestamos-api.onrender.com/api';
 
 function authHeaders() {
   const token = localStorage.getItem('chn_token');
